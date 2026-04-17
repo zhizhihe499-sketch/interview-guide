@@ -132,6 +132,25 @@ export interface WebSocketEventHandlers {
   onError?: (error: Event) => void;
 }
 
+export function resolveWebSocketUrl(
+  webSocketUrl: string | null | undefined,
+  sessionId: number
+): string {
+  const candidate = (webSocketUrl?.trim() || `/ws/voice-interview/${sessionId}`);
+
+  if (/^wss?:\/\//i.test(candidate)) {
+    return candidate;
+  }
+
+  if (/^https?:\/\//i.test(candidate)) {
+    return candidate.replace(/^http/i, 'ws');
+  }
+
+  const path = candidate.startsWith('/') ? candidate : `/${candidate}`;
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${protocol}//${window.location.host}${path}`;
+}
+
 // ========== API 函数 ==========
 
 export const voiceInterviewApi = {

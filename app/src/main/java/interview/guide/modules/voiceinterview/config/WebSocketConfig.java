@@ -19,8 +19,17 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(voiceInterviewWebSocketHandler, "/ws/voice-interview/{sessionId}")
-                .addInterceptors(new HttpSessionHandshakeInterceptor())
-                .setAllowedOrigins(corsProperties.getAllowedOrigins().split(","));
+        var registration = registry.addHandler(voiceInterviewWebSocketHandler, "/ws/voice-interview/{sessionId}")
+                .addInterceptors(new HttpSessionHandshakeInterceptor());
+
+        String[] allowedOrigins = corsProperties.getAllowedOriginsArray();
+        if (allowedOrigins.length > 0) {
+            registration.setAllowedOrigins(allowedOrigins);
+        }
+
+        String[] allowedOriginPatterns = corsProperties.getAllowedOriginPatternsArray();
+        if (allowedOriginPatterns.length > 0) {
+            registration.setAllowedOriginPatterns(allowedOriginPatterns);
+        }
     }
 }

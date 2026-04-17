@@ -507,7 +507,8 @@ public class VoiceInterviewService {
                 .status(session.getStatus().name())
                 .startTime(session.getStartTime())
                 .plannedDuration(session.getPlannedDuration())
-                .webSocketUrl(String.format("ws://localhost:8080/ws/voice-interview/%d", session.getId()))
+                // Return a same-origin path so the frontend can resolve ws/wss from the current host.
+                .webSocketUrl(String.format("/ws/voice-interview/%d", session.getId()))
                 .build();
     }
 

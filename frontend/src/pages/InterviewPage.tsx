@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {motion} from 'framer-motion';
 import {interviewApi} from '../api/interview';
+import { getErrorMessage } from '../api/request';
 import ConfirmDialog from '../components/ConfirmDialog';
 import InterviewChatPanel from '../components/InterviewChatPanel';
 import InterviewPageHeader from '../components/InterviewPageHeader';
@@ -70,6 +71,22 @@ export default function Interview({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const buildActionErrorMessage = (fallback: string, err: unknown) => {
+    const message = getErrorMessage(err);
+    if (!message || message === '未知错误') {
+      return fallback;
+    }
+    return message;
+  };
+
+  const retryInterviewSetup = () => {
+    if (sessionIdToResume) {
+      resumeExistingSession(sessionIdToResume);
+      return;
+    }
+    startInterview();
+  };
+
   const startInterview = async () => {
     setIsCreating(true);
     setError('');
@@ -89,8 +106,8 @@ export default function Interview({
 
       initSession(newSession);
     } catch (err) {
-      setError('创建面试失败，请重试');
-      console.error(err);
+      setError(buildActionErrorMessage('创建面试失败，请重试', err));
+      console.error('Failed to create text interview session:', err);
     } finally {
       setIsCreating(false);
     }
@@ -110,8 +127,8 @@ export default function Interview({
         setAnswer(currentQ.userAnswer);
       }
     } catch (err) {
-      setError('恢复面试失败，请重试');
-      console.error(err);
+      setError(buildActionErrorMessage('恢复面试失败，请重试', err));
+      console.error('Failed to resume text interview session:', err);
     } finally {
       setIsCreating(false);
     }
@@ -178,8 +195,8 @@ export default function Interview({
         onInterviewComplete();
       }
     } catch (err) {
-      setError('提交答案失败，请重试');
-      console.error(err);
+      setError(buildActionErrorMessage('提交答案失败，请重试', err));
+      console.error('Failed to submit text interview answer:', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -194,8 +211,8 @@ export default function Interview({
       setShowCompleteConfirm(false);
       onInterviewComplete();
     } catch (err) {
-      setError('提前交卷失败，请重试');
-      console.error(err);
+      setError(buildActionErrorMessage('提前交卷失败，请重试', err));
+      console.error('Failed to complete text interview early:', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -221,7 +238,7 @@ export default function Interview({
           <p className="text-red-500 dark:text-red-400 mb-4">{error}</p>
           <div className="flex gap-3 justify-center">
             <button
-              onClick={startInterview}
+              onClick={retryInterviewSetup}
               className="px-5 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600"
             >
               重试
